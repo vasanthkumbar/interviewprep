@@ -62,6 +62,10 @@ AWS provides **three distinct mechanisms** for cross-account access:
 
 ## 2. Mechanism 1: IAM Role Assumption (AssumeRole)
 
+## Example diagram:
+<img width="1256" height="714" alt="image" src="https://github.com/user-attachments/assets/d9593e19-b6dd-4a16-8d92-ba120b544274" />
+
+
 ### Conceptual Flow
 
 ```
