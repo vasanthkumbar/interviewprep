@@ -23,6 +23,9 @@ This repository contains structured, in-depth preparation material for the Princ
 
 ## Modules
 
+### [Module AI: AI & GenAI Platforms](module-ai-genai-platforms/README.md)
+Amazon Bedrock, Claude Code, MCP, RAG, AI Governance, Agentic Workflows
+
 ### [Module A: Networking Fundamentals](module-a-networking-fundamentals/README.md)
 OSI model, DNS, IP addressing, routing, load balancing, firewalls, TLS/SSL
 
