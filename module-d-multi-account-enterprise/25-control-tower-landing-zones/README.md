@@ -1,5 +1,22 @@
 # AWS Control Tower & Landing Zones
 
+## Table of Contents
+- [What It Is & Why It Matters](#1-what-it-is--why-it-matters)
+- [What Control Tower Deploys](#2-what-control-tower-deploys)
+- [Architecture Diagram](#3-architecture-diagram)
+- [Guardrails (Controls)](#4-guardrails-controls)
+- [Log Archive Account](#5-log-archive-account-deep-dive)
+- [Audit Account](#6-audit-account-deep-dive)
+- [Landing Zone Customization](#7-landing-zone-customization)
+- [Account Factory Deep Dive](#8-account-factory-deep-dive)
+- [Lifecycle Events](#9-control-tower-lifecycle-events)
+- [Landing Zone Updates & Drift](#10-landing-zone-updates--drift)
+- [Architecture Decisions](#11-architecture-decisions)
+- [Interview-Ready Talking Points](#12-interview-ready-talking-points)
+- [References](#13-references)
+
+---
+
 ## Study Guide for Principal Platform Architect Interview
 
 ---

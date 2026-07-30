@@ -1,5 +1,19 @@
 # Cross-Account Access: Role Assumption, Resource Policies, and RAM
 
+## Table of Contents
+- [What It Is & Why It Matters](#1-what-it-is--why-it-matters)
+- [IAM Role Assumption (AssumeRole)](#2-mechanism-1-iam-role-assumption-assumerole)
+- [Resource Policies](#3-mechanism-2-resource-policies)
+- [RAM (Resource Access Manager)](#4-mechanism-3-ram-resource-access-manager)
+- [VPC Sharing (Advanced RAM)](#5-vpc-sharing-advanced-ram)
+- [How All Three Work Together](#6-how-all-three-work-together)
+- [Security Considerations](#7-security-considerations)
+- [Architecture Decisions](#8-architecture-decisions-table)
+- [Interview-Ready Talking Points](#9-interview-ready-talking-points)
+- [References](#10-references)
+
+---
+
 ## 1. What It Is & Why It Matters
 
 In a multi-account AWS architecture (Landing Zone, Control Tower), workloads are isolated into
