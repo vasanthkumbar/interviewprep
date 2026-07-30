@@ -13,8 +13,8 @@ How enterprises structure, govern, and connect hundreds of AWS accounts. This mo
 | 24 | [AWS Organizations - OUs, SCPs, Consolidated Billing](24-aws-organizations/README.md) | ✅ Complete |
 | 25 | [Control Tower & Landing Zones](25-control-tower-landing-zones/README.md) | ✅ Complete |
 | 26 | [Cross-Account Access - Role Assumption, Resource Policies, RAM](26-cross-account-access/README.md) | ✅ Complete |
-| 27 | [Multi-Region Architecture](27-multi-region-architecture/README.md) | 🔲 Placeholder |
-| 28 | [Cost Management](28-cost-management/README.md) | 🔲 Placeholder |
+| 27 | [Multi-Region Architecture](27-multi-region-architecture/README.md) | ✅ Complete |
+| 28 | [Cost Management](28-cost-management/README.md) | ✅ Complete |
 
 ---
 
