@@ -4,8 +4,8 @@
 
 | # | Topic | Status |
 |---|-------|--------|
-| 39 | Workload Placement Framework - decision criteria for where to run what | 🔲 |
-| 40 | Hybrid Connectivity Patterns - VPN, Direct Connect, ExpressRoute | 🔲 |
-| 41 | Consistent Policy Across Environments - OPA, Crossplane, Terraform | 🔲 |
-| 42 | Migration Strategies - 6 Rs, migration waves, dependency mapping | 🔲 |
-| 43 | Data Sovereignty & Regional Builds - compliance-driven architecture | 🔲 |
+| 39 | [Workload Placement Framework](39-workload-placement/README.md) | ✅ |
+| 40 | [Hybrid Connectivity Patterns](40-hybrid-connectivity/README.md) | ✅ |
+| 41 | [Consistent Policy Across Environments](41-consistent-policy/README.md) | ✅ |
+| 42 | [Migration Strategies (6 Rs)](42-migration-strategies/README.md) | ✅ |
+| 43 | [Data Sovereignty & Regional Builds](43-data-sovereignty/README.md) | ✅ |
