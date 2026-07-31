@@ -1,10 +1,14 @@
 # Module E: Azure Fundamentals
 
+## Overview
+
+Working knowledge of Azure for multi-cloud enterprise context. Not deep expertise - just enough to compare with AWS and work in hybrid environments.
+
 ## Topics
 
 | # | Topic | Status |
 |---|-------|--------|
-| 29 | Azure Core - subscriptions, resource groups, regions, availability zones | 🔲 |
-| 30 | Azure Networking - VNets, peering, NSGs, ExpressRoute, Azure Firewall | 🔲 |
-| 31 | Azure Identity - Entra ID (AAD), RBAC, managed identities | 🔲 |
-| 32 | Azure OpenAI Service - architecture, deployment models, enterprise access | 🔲 |
+| 29 | [Azure Core](29-azure-core/README.md) | ✅ |
+| 30 | [Azure Networking](30-azure-networking/README.md) | ✅ |
+| 31 | [Azure Identity (Entra ID)](31-azure-identity/README.md) | ✅ |
+| 32 | [Azure OpenAI Service](32-azure-openai/README.md) | ✅ |
