@@ -4,8 +4,8 @@
 
 | # | Topic | Status |
 |---|-------|--------|
-| 44 | High Availability Patterns - multi-AZ, multi-region, blast radius | 🔲 |
-| 45 | Disaster Recovery - RPO/RTO, pilot light, warm standby, active-active | 🔲 |
-| 46 | Capacity Planning - performance baselines, load testing, auto-scaling | 🔲 |
-| 47 | Caching Strategies - CDN, in-memory (Redis/ElastiCache), application-level | 🔲 |
-| 48 | Observability - metrics, logs, traces, dashboards, alerting | 🔲 |
+| 44 | [High Availability Patterns](44-high-availability/README.md) | ✅ |
+| 45 | [Disaster Recovery](45-disaster-recovery/README.md) | ✅ |
+| 46 | [Capacity Planning](46-capacity-planning/README.md) | ✅ |
+| 47 | [Caching Strategies](47-caching-strategies/README.md) | ✅ |
+| 48 | [Observability](48-observability/README.md) | ✅ |
