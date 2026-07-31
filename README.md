@@ -93,3 +93,14 @@ topic-name/
 ├── quick-revision.md      # Crisp summary for last-minute review
 └── deep-dives/            # Extra detail on specific sub-topics
 ```
+
+### Principal Platform Architect - Role Specific (Hiring Manager Intel)
+
+#### [Module L: Hybrid Infrastructure](module-l-hybrid-infrastructure-PPA/README.md) [PPA]
+Cloud + on-prem connectivity, workload placement, requirements gathering, cloud transformation
+
+#### [Module M: AI Deployment Infrastructure](module-m-ai-deployment-infrastructure-PPA/README.md) [PPA]
+Microsoft Copilot deployment, Azure OpenAI, AI infra requirements, MLOps, GPU compute
+
+#### [Module N: CI/CD - Jenkins, Bitbucket, Git](module-n-cicd-jenkins-git-PPA/README.md) [PPA]
+Jenkins pipelines, Bitbucket workflows, infrastructure deployment via Jenkins, pipeline security
