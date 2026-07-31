@@ -64,13 +64,13 @@ Full Technical Architecture Documents (Landing Zone, AI Platform)
 
 ### Cloud Platform Engineer (CPE-L7) Specific
 
-#### [Module: SRE & Reliability](module-sre-reliability/README.md) [CPE-L7]
+#### [Module: SRE & Reliability](module-i-sre-reliability-CPE-L7/README.md) [CPE-L7]
 SLIs/SLOs, incident management, toil reduction, observability, resilience
 
-#### [Module: DevOps & IaC](module-devops-iac/README.md) [CPE-L7]
+#### [Module: DevOps & IaC](module-j-devops-iac-CPE-L7/README.md) [CPE-L7]
 CloudFormation, Terraform, pipelines, GitOps, landing zone automation
 
-#### [Module: Security Implementation](module-security-implementation/README.md) [CPE-L7]
+#### [Module: Security Implementation](module-k-security-implementation-CPE-L7/README.md) [CPE-L7]
 IAM, SCPs, zero-trust, encryption, compliance automation, monitoring
 
 ---
