@@ -244,3 +244,72 @@ Target: ~$4,640/month (48% reduction)
 | Alternative patterns | VPC sharing, PrivateLink as alternatives |
 | Not just cutting | Replaces with appropriate cheaper solutions |
 | Data transfer knowledge | Gateway endpoints bypass TGW for S3 |
+
+---
+
+## Scenario 6: Migrate from Peering to TGW in 2 Weeks
+
+### Question
+
+> "30 VPCs across 10 accounts use VPC peering to reach shared services. Security now requires all east-west traffic inspected. 5 VPCs are PCI and must be isolated from the other 25. You have 2 weeks."
+
+### Answer
+
+**Target:** TGW hub-and-spoke with firewall + PCI isolation via route tables.
+
+```
+RT-Prod: 25 non-PCI (reach shared svcs + internet, NOT PCI)
+RT-PCI: 5 PCI VPCs (reach shared svcs only, NOT non-PCI, NOT internet)
+RT-Firewall: inspection VPC (routes to all spokes)
+RT-Shared: shared services (reachable from all)
+```
+
+**2-week plan:**
+```
+Week 1: Deploy TGW + RTs + firewall. Attach PCI VPCs first (5).
+         Validate: PCI→shared ✅, PCI→non-PCI ❌, PCI→internet ❌
+         Remove peering for PCI VPCs.
+
+Week 2: Attach non-PCI in batches (10/day). Validate each batch.
+         Remove peering per batch. Final validation Day 10.
+```
+
+**Why it works:** TGW + peering coexist during migration. Rollback = re-enable peering.
+
+| Evaluates | Demonstrates |
+|-----------|-------------|
+| Speed + safety | Phased migration, peering as fallback |
+| Segmentation | PCI isolated via RT on day 5 |
+| Inspection | All traffic through firewall by end of week 2 |
+
+---
+
+## Scenario 7: One-Way Traffic Debugging
+
+### Question
+
+> "VPC-Orders can reach VPC-Payments but Payments cannot respond back. Both on same TGW. What's wrong?"
+
+### Answer
+
+**Diagnosis: asymmetric routing.** Return path is broken.
+
+**Check in order:**
+```
+1. TGW RT for Payments: does it have Orders' CIDR?
+   NO → Orders' attachment not propagating to Payments' RT. Fix: add propagation.
+
+2. Payments VPC route table: route for Orders CIDR → TGW?
+   NO → Payments never sends to TGW. Fix: add VPC route.
+
+3. Orders Security Group: inbound allows Payments CIDR?
+   NO → Response blocked at SG. Fix: add inbound rule.
+```
+
+**Most common cause:** Missing propagation. Orders propagated to its own RT but forgot to propagate to Payments' RT.
+
+| Evaluates | Demonstrates |
+|-----------|-------------|
+| Debugging methodology | Ordered: TGW RT → VPC RT → SG |
+| Understands bidirectional | Both directions need routes |
+| Quick diagnosis | 3 checks, 2 minutes |
