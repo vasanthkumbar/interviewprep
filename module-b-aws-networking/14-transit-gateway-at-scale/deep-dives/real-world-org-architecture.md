@@ -1,4 +1,4 @@
-# Real-World Enterprise Network Architecture (From Live Org)
+# Real-World Enterprise Network Architecture (Generic Example)
 
 ## Overview
 
@@ -18,14 +18,13 @@ Multi-account, multi-region enterprise with centralized network hub, inspection 
 │       ▼           ▼                                                               │
 │  ┌──────────────────────────────┐                                                │
 │  │  DX Gateways (2)             │                                                │
-│  │  dxgw-us-01 + dxgw01         │                                                │
 │  └──┬─────────────────────┬─────┘                                                │
 │     │                     │                                                       │
 │     ▼                     ▼                                                       │
 │  ┌──────────────────┐  ┌──────────────────┐                                     │
 │  │ TGW02 (PROD)     │  │ TGW01 (STAGING)  │                                     │
 │  │ us-east-1        │  │ us-east-1        │                                     │
-│  │ Owner: 350xxx675 │  │ Owner: 350xxx675 │                                     │
+│  │ Owner: NetHub    │  │ Owner: NetHub    │                                     │
 │  │                  │  │                  │                                     │
 │  │ 60+ VPCs         │  │ ~10 VPCs         │                                     │
 │  │ 11 route tables  │  │ 2 route tables   │                                     │
@@ -35,14 +34,14 @@ Multi-account, multi-region enterprise with centralized network hub, inspection 
 │           │ TGW PEERING (8 connections)                                          │
 │           │                                                                       │
 │  ┌────────┼──────────────────────────────────────────────────────────┐          │
-│  │        ├──→ TGW us-east-1 (924xxx395) ← Equinix/Ashburn site     │          │
-│  │        ├──→ TGW us-east-1 (108xxx634) ← "Black" environment      │          │
-│  │        ├──→ TGW us-east-2 (350xxx675) ← DR region (same account) │          │
-│  │        ├──→ TGW eu-west-1 (566xxx353) ← Ireland                  │          │
-│  │        ├──→ TGW eu-central-1 (566xxx353) ← Frankfurt             │          │
-│  │        ├──→ TGW ap-southeast-2 (927xxx361) ← Sydney              │          │
-│  │        ├──→ VMware VDI SDDC (097xxx723)                           │          │
-│  │        └──→ VMware ESX (375xxx743)                                │          │
+│  │        ├──→ TGW us-east-1 (Colocation account)                    │          │
+│  │        ├──→ TGW us-east-1 (Isolated env account)                  │          │
+│  │        ├──→ TGW us-east-2 (DR region - same account)             │          │
+│  │        ├──→ TGW eu-west-1 (EU account)                           │          │
+│  │        ├──→ TGW eu-central-1 (EU account)                        │          │
+│  │        ├──→ TGW ap-southeast-2 (APAC account)                    │          │
+│  │        ├──→ VMware VDI SDDC                                       │          │
+│  │        └──→ VMware ESX                                            │          │
 │  └───────────────────────────────────────────────────────────────────┘          │
 │                                                                                   │
 │  ┌──────────────────┐                                                            │
@@ -60,139 +59,87 @@ Multi-account, multi-region enterprise with centralized network hub, inspection 
 ## TGW02 (Production Hub) - Route Table Segmentation
 
 ```
-TGW02-us-east-1 (11 Route Tables):
+TGW02 (11 Route Tables):
 │
 ├── "SharedServices-Trust-EW-Inspect-EGRESS" (main spoke RT)
-│   ├── ~30 VPCs: Databricks (prod/dev/datalab/uat), Services Prod,
-│   │   Jato, RPA, Flexera, MDM, Digital Registry, AEM, Appgate,
-│   │   AFT, Shared-VPC, and more
+│   ├── ~30 VPCs: data platform, shared services, application workloads
 │   ├── DX Gateways (on-prem access)
 │   └── Cross-region peerings (EU, APAC, DR)
 │
 ├── "Inspect-EW-EGRESS" (inspected production + PCI)
-│   ├── PCI VPCs: pci-prod-ram, pci-nonprod-ram, mixedpci-prod/nonprod
-│   ├── Digital Prod/Staging, Corp Network, VMware, Commvault
-│   └── Traffic → forced through inspection
+│   ├── PCI VPCs, digital production, corporate network, backup services
+│   └── Traffic forced through inspection
 │
 ├── "NonProd-Trust-EW-Inspect-EGRESS"
-│   ├── nonprod-firewall-vpc (924xxx395 account)
-│   ├── MWAA dev/stage environments
-│   └── Non-production workloads
+│   ├── Non-production firewall VPC
+│   └── Dev/staging workloads
 │
 ├── "Prod-Trust-EW-Inspect-EGRESS"
-│   ├── Fleet Finance Prod, MuleSoft NonPCI
-│   ├── ramvpc-Prod, MWAA prod, ALF
-│   └── Production workloads with trust + inspection
+│   ├── Production workloads with trust + inspection
 │
 ├── "3rdParty-Inspect-EW-EGRESS" (vendor isolation)
-│   ├── Saviynt (prod + nonprod)
-│   ├── Webfocus, Hashicorp Vault
-│   ├── CloudHub (sandbox + POC)
-│   └── 3rdPartyEndpointServices VPC
+│   ├── Identity vendor, secrets management, third-party tools
+│   └── Restricted access, inspected
 │
-├── "VPC-SECURITY-INSPECTION" (firewall VPCs themselves)
-│   ├── firewall-prod VPC
-│   └── security-inspection VPC
+├── "VPC-SECURITY-INSPECTION" (firewall VPCs)
+│   ├── Production firewall VPC
+│   └── Security inspection VPC
 │
-├── "EQX-TGW-PEER" (Equinix peering)
-│   └── Peering to TGW in 924xxx395 account
+├── "TGW-PEER" (colocation peering)
+│   └── Peering to partner/colocation TGW
 │
 ├── "VMC" (VMware Cloud)
 │   ├── VDI SDDC peering
 │   └── VMC ESX peering
 │
 ├── "SharedServices-Sandbox-NonPCI"
-│   └── sandbox-nonpci VPC
+│   └── Sandbox environments
 │
-├── "SharedServices-Green-NonPCI"
-│   └── green-Prod-nonpci VPC
-│
-└── "VPC-SECURITY-VPN" / "test-workload-to-VPN"
-    └── VPN-specific routing (test/legacy)
+└── "VPC-SECURITY-VPN"
+    └── VPN-specific routing
 ```
 
 ---
 
-## Traffic Flow Examples (In This Architecture)
+## Traffic Flow Examples
 
 ### Production App → On-Premises
 
 ```
-Databricks VPC (251xxx561)
-  → TGW02 (RT: SharedServices-Trust-EW-Inspect-EGRESS)
-  → DX Gateway attachment
-  → Direct Connect
-  → On-Premises Data Center
+App VPC → TGW02 (RT: SharedServices) → DX Gateway → Direct Connect → On-Prem DC
 ```
 
 ### PCI App → Another PCI App (Inspected)
 
 ```
-PCI-prod-ram VPC (350xxx675)
-  → TGW02 (RT: Inspect-EW-EGRESS)
-  → Route: 0.0.0.0/0 → Firewall VPC
-  → AWS Network Firewall inspects
-  → TGW02 (RT: VPC-SECURITY-INSPECTION)
-  → Route: destination CIDR → target PCI VPC
-  → mixedpci-prod VPC
+PCI VPC → TGW02 (RT: Inspect-EW-EGRESS) → Firewall VPC → TGW02 (RT: VPC-SECURITY-INSPECTION) → Target PCI VPC
 ```
 
-### Vendor (Saviynt) → Internal System
+### Vendor → Internal System
 
 ```
-Saviynt VPC (368xxx588)
-  → TGW02 (RT: 3rdParty-Inspect-EW-EGRESS)
-  → Route: 0.0.0.0/0 → Firewall VPC
-  → Firewall: Saviynt allowed to reach HR only on 443? YES
-  → TGW02 (RT: VPC-SECURITY-INSPECTION)
-  → Target VPC
+Vendor VPC → TGW02 (RT: 3rdParty) → Firewall VPC → inspected → Target VPC (if allowed)
 ```
 
-### Cross-Region (us-east-1 → ap-southeast-2)
+### Cross-Region
 
 ```
-App in us-east-1
-  → TGW02 (RT has static route: APAC CIDR → peering attachment)
-  → TGW Peering (encrypted, AWS backbone)
-  → TGW in ap-southeast-2 (927xxx361)
-  → APAC VPC
+App in us-east-1 → TGW02 (static route: APAC CIDR → peering) → TGW Peering → TGW ap-southeast-2 → APAC VPC
 ```
 
 ---
 
-## Multi-Account Participation
-
-```
-Accounts attached to TGW02 (partial list):
-├── 350xxx675 - Network Hub (owns TGW, firewall VPCs, shared VPCs, PCI VPCs)
-├── 924xxx395 - Equinix/ASH (peered TGW, nonprod firewall VPC)
-├── 543xxx033 - Application accounts (Jato, RPA, MDM, Flexera, Cleo, MiniTab)
-├── 467xxx686 - Digital (Prod, Staging, Appgate, Fleet Finance)
-├── 251xxx561 - Data Platform (Databricks dataplanes: prod/dev/datalab/uat)
-├── 734xxx944 - Services (Production, Digital Registry, AEM, DevAD)
-├── 121xxx932 - MWAA environments (dev/stage/prod)
-├── 368xxx588 - Saviynt (identity vendor)
-├── 963xxx240 - VMware (ESX prod)
-├── 293xxx818 - Staging environments (Cleo, Flexera, Jato, RPA, MDM)
-├── 432xxx977 - Fleet Finance (Staging, Digital Staging)
-├── 605xxx066 - Commvault (backup)
-├── 108xxx634 - "Black" environment (peered TGW)
-└── 15+ more accounts
-```
-
----
-
-## Key Architectural Observations
+## Key Architectural Patterns
 
 | Pattern | Implementation |
 |---------|---------------|
-| Centralized hub | One account (350xxx675) owns all TGWs, shared via RAM |
-| Prod/Staging separation | TGW02 for prod, TGW01 for staging |
-| Inspection | Firewall VPCs on both TGW01 and TGW02 with dedicated RTs |
-| PCI isolation | Separate RT (Inspect-EW-EGRESS) for PCI VPCs |
-| Vendor isolation | Dedicated RT (3rdParty-Inspect-EW-EGRESS) |
-| Multi-region | 5 regions connected via TGW peering from central hub |
-| Hybrid connectivity | 2 DX Gateways serving both TGW01 and TGW02 |
-| VMware integration | Dedicated VMC route table for VDI/ESX |
-| DR | us-east-2 TGW peered for failover |
-| Organic growth | "FORMERLY-*" names, legacy TGW-00 pending decommission |
+| Centralized hub | Network Hub account owns all TGWs, shared via RAM |
+| Prod/Staging separation | Separate TGWs (TGW02 for prod, TGW01 for staging) |
+| Centralized inspection | Firewall VPCs with dedicated route tables |
+| PCI isolation | Separate RT for PCI VPCs |
+| Vendor isolation | Dedicated RT for third-party VPCs |
+| Multi-region | 5 regions connected via TGW peering |
+| Hybrid connectivity | 2 DX Gateways serving both TGWs |
+| VMware integration | Dedicated VMC route table |
+| DR | DR region TGW peered for failover |
+| Multi-account | VPCs from 15+ accounts attached to central TGW |
