@@ -193,3 +193,227 @@ Promotion path:
 ├── v1.25.0 → prod (manual, day 4, 3AM, change ticket, approved)
 └── Rollback: deploy old version (same pipeline, previous tag)
 ```
+
+---
+
+## Scenario 6: Secrets Leaked in Pipeline Logs
+
+### Question
+
+> "A developer reports that database credentials appeared in plain text in Jenkins console output. The build log is visible to all team members. How do you respond and prevent?"
+
+### Answer
+
+**Immediate:**
+```
+├── Rotate the exposed credentials NOW (change password in Secrets Manager)
+├── Delete/restrict the build log (if possible in Jenkins: configure log access)
+├── Assess: who had access to this log? (all team members = potential exposure)
+└── If sensitive (prod DB password): treat as security incident, notify security team
+```
+
+**How it happened:**
+```
+├── Developer used: echo "${DB_PASSWORD}" in pipeline for debugging
+├── Or: terraform output printed secrets in plain text
+├── Or: application startup logs printed connection string with password
+└── Jenkins stores ALL console output (anyone with job access can read)
+```
+
+**Prevention:**
+```
+├── Mask secrets: Jenkins "Mask Passwords" plugin (auto-redacts known credentials)
+├── Credential binding: withCredentials() block masks automatically in logs
+├── Never echo secrets: shared library enforces (lint pipeline code for echo + secret vars)
+├── Terraform: set sensitive=true on outputs (prevents printing)
+├── Log access: restrict who can view build logs (RBAC per folder)
+├── Audit: scan logs periodically for patterns like passwords, tokens (automated)
+└── Training: "never print credentials for debugging. Use vault UI to verify."
+```
+
+---
+
+## Scenario 7: Pipeline Needs to Deploy to Multiple AWS Accounts
+
+### Question
+
+> "You have 10 AWS accounts (dev, QA, prod per team). Jenkins runs in a CI/CD account. How does the pipeline authenticate to each target account to deploy?"
+
+### Answer
+
+```
+Pattern: Jenkins assumes IAM role in each target account.
+
+CI/CD Account (where Jenkins runs):
+├── Jenkins agent pod has: IAM role via IRSA (or EC2 instance profile)
+├── This role has permission: sts:AssumeRole on deployment roles in other accounts
+└── No credentials stored in Jenkins (role-based, no keys)
+
+Each target account:
+├── Has: TerraformDeployRole (or EKSDeployRole)
+├── Trust policy: allows CI/CD account's Jenkins role to assume
+├── Permissions: scoped to what deployment needs (EKS, ECR, S3, etc.)
+└── Condition: PrincipalOrgID (only from our org)
+
+Pipeline code:
+├── util_setupCLI_aws(profile: 'target', account: '222222222222')
+│   → internally calls: aws sts assume-role → gets temp credentials
+│   → sets AWS_PROFILE for subsequent commands
+├── terraform apply (uses 'target' profile → deploys in target account)
+└── Credentials: temporary (1 hour), auto-expire, no rotation needed
+
+Security:
+├── No long-lived keys anywhere
+├── Each account has different role (different permissions per env)
+├── Dev role: broader (create/destroy). Prod role: restrictive (update only).
+├── CloudTrail: logs every AssumeRole (who deployed where, when)
+└── SCP: blocks deployment from non-Jenkins roles (only pipeline can deploy)
+```
+
+---
+
+## Scenario 8: Two Developers Deploy to Same Environment Simultaneously
+
+### Question
+
+> "Developer A starts deploying v1.25 to QA. While it's running, Developer B starts deploying v1.26 to QA. What happens? How do you prevent issues?"
+
+### Answer
+
+**What happens (without protection):**
+```
+├── Both helm upgrades run against same K8s namespace
+├── Race condition: one overwrites the other
+├── Pods in mixed state (some v1.25, some v1.26)
+├── Unpredictable behavior, hard to debug
+└── Or: Terraform state lock conflict → one fails with "state locked" error
+```
+
+**How to prevent:**
+```
+├── Jenkins: disableConcurrentBuilds() in pipeline options
+│   → Only ONE execution at a time per job
+│   → Developer B's build QUEUES until A finishes
+│
+├── Terraform: DynamoDB state locking
+│   → First apply locks state, second apply gets "state locked" error
+│   → Must wait or manually unlock (safe by design)
+│
+├── Helm: use --atomic flag
+│   → If deploy fails mid-way → auto-rollback to previous state
+│   → Never leaves environment in half-deployed state
+│
+├── Namespace lock (advanced):
+│   → K8s admission controller: "only one helm release operation per namespace"
+│   → Rejects concurrent operations at K8s level
+│
+└── Process: queue builds, show message "waiting for build #123 to complete"
+```
+
+---
+
+## Scenario 9: Need to Roll Back Infrastructure (Terraform) After Bad Apply
+
+### Question
+
+> "Terraform apply changed a security group and now an application can't reach its database. How do you rollback Terraform?"
+
+### Answer
+
+**Key difference from app rollback: Terraform rollback is harder.**
+
+```
+App rollback: deploy old image tag (simple, fast, clean)
+Infra rollback: NOT as simple. Terraform doesn't have "undo button."
+```
+
+**Options:**
+```
+Option 1: git revert + re-apply (safest)
+├── git revert the commit that made the bad change
+├── terraform plan (shows: reverting SG back to old rules)
+├── terraform apply (restores previous state)
+├── Time: 5-10 minutes
+└── Safest: you see exactly what's changing (the plan)
+
+Option 2: terraform apply with old tfvars (if config change)
+├── If the change was in tfvars: restore old tfvars file
+├── terraform plan → shows revert
+├── terraform apply
+└── Same as option 1 but for variable-driven changes
+
+Option 3: manual fix (emergency, break glass)
+├── aws ec2 authorize-security-group-ingress (add the missing rule via CLI)
+├── Restores connectivity immediately (seconds)
+├── BUT: now Terraform state doesn't match reality (drift)
+├── Must: update Terraform code to match manual fix OR next apply will revert it
+└── Use only when: seconds matter (app is DOWN and users are impacted NOW)
+
+WRONG: terraform destroy + terraform apply
+├── NEVER destroy and recreate (causes downtime, may lose data)
+└── This is the most common mistake junior engineers make
+```
+
+**Prevention:**
+```
+├── Always terraform plan before apply (review the diff)
+├── Approval gate (someone else reviews the plan for prod)
+├── Use -target for risky changes (change ONE resource, not everything)
+├── Automated tests: after apply, run connectivity test (can app reach DB?)
+└── Alert: if security group changes in prod → CloudTrail → SNS → immediate notification
+```
+
+---
+
+## Scenario 10: Migrating CI/CD from Jenkins to GitHub Actions (or Vice Versa)
+
+### Question
+
+> "Management wants to evaluate moving from Jenkins to GitHub Actions. 200 pipelines, 30 teams. How do you approach this decision and potential migration?"
+
+### Answer
+
+**Evaluate first (don't just migrate):**
+```
+Why move?
+├── Jenkins too complex to maintain? (upgrades, plugins, agents)
+├── Want tighter Git integration? (GitHub Actions = native to GitHub)
+├── Cost? (Jenkins infra vs GitHub Actions per-minute pricing)
+├── Teams already on GitHub? (less context-switching)
+└── Or: is this just "shiny new thing" syndrome? (if Jenkins works, why change?)
+
+When to STAY on Jenkins:
+├── Heavy investment: 400+ shared library functions already built
+├── Complex workflows: multi-account deploys, approval gates, ServiceNow integration
+├── Enterprise features: CloudBees gives HA, RBAC, audit, support
+├── Teams are productive (it works, don't fix what's not broken)
+└── Cost: self-hosted Jenkins may be cheaper than 200 pipelines × GitHub Actions minutes
+
+When to MOVE to GitHub Actions:
+├── Maintaining Jenkins is consuming platform team's time (30%+ of capacity)
+├── Teams already on GitHub (native integration, no webhook setup)
+├── Simpler workflows sufficient (most pipelines are straightforward)
+├── Cloud-native direction (no infra to manage, serverless runners)
+└── GitHub Actions capabilities have matured (environments, approvals, OIDC)
+```
+
+**Migration approach (if decision is: move):**
+```
+├── Phase 1: New projects on GitHub Actions immediately (no more new Jenkins jobs)
+├── Phase 2: Pilot migration - move 5 simple pipelines (validate patterns work)
+├── Phase 3: Build reusable workflows (equivalent of shared library for GH Actions)
+├── Phase 4: Migrate in waves (10 teams/month, easiest first)
+├── Phase 5: Decommission Jenkins (after all pipelines migrated)
+└── Timeline: 6-12 months (not a weekend project for 200 pipelines)
+
+Key challenges:
+├── Shared library → Reusable Workflows (different pattern, must rewrite)
+├── ServiceNow integration → custom action needed
+├── Approval gates → GitHub Environments with required reviewers
+├── K8s agents → GitHub self-hosted runners on K8s (actions-runner-controller)
+├── Credentials → OIDC federation (GitHub → AWS, no stored secrets)
+└── Build minutes cost: calculate monthly cost vs Jenkins infra cost
+```
+
+**Interview answer:**
+> "I wouldn't migrate just because it's newer. I'd evaluate: is Jenkins causing pain? Are we spending too much maintaining it? Do GitHub Actions meet our enterprise requirements (approvals, ITSM, multi-account)? If yes to all: phased migration over 6-12 months. New projects on GH Actions immediately, existing migrate in waves. If Jenkins is working fine: optimize it, don't replace it."
