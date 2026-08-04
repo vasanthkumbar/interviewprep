@@ -58,6 +58,11 @@ Key terms:
 └── Cross-connect: the actual cable between your router and AWS router
 ```
 
+<img width="1773" height="967" alt="image" src="https://github.com/user-attachments/assets/cd031129-8290-4fa5-ba48-a61f59ffc196" />
+
+
+<img width="1754" height="899" alt="image" src="https://github.com/user-attachments/assets/a86326ad-4b64-4a2a-a11a-52bdebe2706a" />
+
 ---
 
 ## Virtual Interfaces (VIFs)
