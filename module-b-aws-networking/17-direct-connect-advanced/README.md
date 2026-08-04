@@ -63,6 +63,10 @@ Key terms:
 
 <img width="1754" height="899" alt="image" src="https://github.com/user-attachments/assets/a86326ad-4b64-4a2a-a11a-52bdebe2706a" />
 
+
+**Gateway LoadBalancer Arch:**
+<img width="1792" height="984" alt="image" src="https://github.com/user-attachments/assets/ae7e4c85-6cce-4c5a-b791-66c6d6c7ca84" />
+
 ---
 
 ## Virtual Interfaces (VIFs)
