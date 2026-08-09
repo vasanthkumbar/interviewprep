@@ -12,14 +12,18 @@
 ```
 
 ✅ Landing Zone (Control Tower, OUs, SCPs, account vending/AFT, Terraform)
+
 ✅ Networking (TGW, route table segmentation, IPAM, shared VPCs via RAM,
               north-south inspection, east-west inspection, centralised egress,
               DX dual connections, DX Gateway, BGP, hybrid DNS, VPC endpoints)
+              
 ✅ Compute (EKS: cluster, node groups, IRSA, service accounts, namespaces, add-ons
            EC2: launch templates, ASG
            ECS Fargate: task def, task roles, execution roles)
+           
 ✅ DevOps (Jenkins on EKS, shared library, Groovy, pipeline stages,
           Bitbucket/GitHub, ECR, security scanning, deployment patterns)
+          
 ✅ Database (Oracle on EC2, DataGuard standby, GoldenGate replication,
            DMS, RDS testing/failure, BYOL, KMS encryption, validation criteria)
 
