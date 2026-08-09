@@ -1,6 +1,12 @@
 # Question: "Tell me about architecture you designed end-to-end"
 
-**Also answers:** "Complex project you led", "Cloud migration experience", "Greenfield AWS build", "What are you most proud of?"
+**Also answers:**
+- "Complex project you led"
+- "Cloud migration experience"
+- "Greenfield AWS build"
+- "What are you most proud of?"
+
+---
 
 ## QUICK RECAP
 ```
@@ -28,6 +34,8 @@
            DMS, RDS testing/failure, BYOL, KMS encryption, validation criteria)
 
 
+---
+
 ## 10 CHALLENGES
 ```
 1. PCI segregation fight → pushed back with data, won, audit passed
@@ -41,6 +49,8 @@
 9. DX failover didn't work → BGP timer + BFD + TCP keepalive
 10. Secret in build log → scrubbing + banned env dump + credential binding
 ```
+
+---
 
 ## 5-MIN ANSWER (detailed answer)
 
@@ -89,6 +99,8 @@ Manager into pods without baking them into images or configs.
 │ At this point - around month 6 - we had: a governed landing zone, networking working end-to-end including DX and hybrid DNS, EKS platform ready, CI/CD pipelines running, database replicating, and monitoring in place. The foundation was complete. We started deploying application services and running tests."
 
 
+---
+
 ## 3-MIN ANSWER
 
 > "Architecture I'm most proud of - I led the full build of our AWS platform from scratch and migrated our core revenue application onto it. Greenfield to production.
@@ -106,6 +118,8 @@ Manager into pods without baking them into images or configs.
 > Third - cutover night 2AM. GoldenGate lag spiked (month-end batch backlog + DX bandwidth). Made the call: abort. Added dedicated DX. Second attempt: clean, zero data loss.
 
 > Result: 12 months delivered. Licence avoided. Platform became enterprise standard. 99.99% uptime. Repeatable."
+
+---
 
 ## FOLLOW-UP Q&A
 ```
