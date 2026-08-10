@@ -52,61 +52,74 @@
 ## ARCHITECTURE VISUAL
 
 ```
-Developer (Kiro IDE / CLI)
+KIRO (managed SaaS - you configure, AWS runs):
+
+Developer laptop (IDE / CLI)
        |
-       | prompt: "fix this code..."
-       | (source code sent to AI)
+       | source code sent to AI for suggestions
        v
 +------------------+
-| PrivateLink      | <- traffic stays private (never internet)
+| VPN              | <- developer must be on corporate network
 +--------+---------+
          v
 +------------------+
-| API Gateway      | <- rate limiting (100 req/min per user)
-|                  | <- usage plans per team
+| VPC Endpoint     | <- PrivateLink (traffic never hits internet)
+| (PrivateLink)    | <- you create this in your VPC
 +--------+---------+
          v
 +------------------+
-| Pre-Prompt Scan  | <- regex: block secrets (AKIA*, passwords, tokens)
-| (Lambda or       | <- BLOCKS if found, logs attempt
-|  Bedrock         | <- clean? forward to model
-|  Guardrails)     |
-+--------+---------+
-         v
+| Kiro Service     | <- AWS-managed (you dont build anything here)
+| (AWS-hosted)     | <- handles: model calls, guardrails, rate limits
+|                  | <- auth: SSO (Entra ID) configured in Kiro admin
+|                  | <- guardrails: Bedrock guardrails (configured by you)
+|                  | <- rate limits: Kiro admin settings
 +------------------+
-| Amazon Bedrock   | <- Guardrails (PII filter, denied topics)
-| Claude Sonnet    | <- generates response
-+--------+---------+
+         |
          v
-   Response back to developer
+    Response back to developer
+
+YOUR INFRA: VPC endpoint only. Everything else is AWS-managed.
 
 
-Confluence Bot (custom tool you built):
+---
+
+
+Confluence Bot (custom tool YOU built end-to-end):
 
 User (browser) -> bdkb.company.com (VPN only)
        |
        v
 +------------------+
-| CloudFront + S3  | <- static web UI
+| CloudFront + S3  | <- static web UI (you built)
 +--------+---------+
          v
 +------------------+
-| API Gateway      | <- SSO authorizer (manager role check)
-| (private, VPN)   | <- rate limiting
+| API Gateway      | <- YOUR entry point (you built)
+| (private, VPN)   | <- SSO authorizer (manager role check)
+|                  | <- rate limiting (100 req/min)
 +--------+---------+
          v
 +------------------+
-| Lambda (40 lines)| <- calls Bedrock RetrieveAndGenerate
+| Lambda (40 lines)| <- YOUR code (calls Bedrock)
 +--------+---------+
          v
 +------------------+
 | Bedrock KB       | <- Confluence connector (syncs daily)
 | + Claude Sonnet  | <- generates answer with citations
-| + Guardrails     | <- PII filter, denied topics
+| + Guardrails     | <- PII filter, denied topics (you configured)
 +------------------+
-```
+
+YOUR INFRA: all of it. You built the full stack.
+
 
 ---
+
+
+KEY DIFFERENCE:
+- Kiro: you set up VPC endpoint + SSO + admin config. AWS runs the service.
+- Confluence bot: you built everything (API GW, Lambda, Bedrock calls, auth).
+- Dont confuse them. API Gateway is NOT in front of Kiro.
+```
 
 ## FOLLOW-UP Q&A
 
