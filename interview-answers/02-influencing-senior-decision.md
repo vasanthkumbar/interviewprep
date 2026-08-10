@@ -33,7 +33,7 @@
 >
 > Then I engaged vendors. AWS account team for deep-dives on Kiro and Bedrock. Microsoft rep for Copilot enterprise pricing and deployment requirements. Sent each our standard security questionnaire: where is data processed, encryption model, SOC2 reports, how does it integrate with our identity.
 >
-> For developer coding tools, the comparison was clear. GitHub Copilot: mature product, but locked to GPT-4, no model choice. Runs through GitHub infrastructure - our source code would traverse their servers over the internet with no PrivateLink option. No PrivateLink option - source code traverses GitHub servers over internet. And it adds a Microsoft vendor dependency when we're AWS-primary. Cursor: great for individuals, but no enterprise controls - no SSO, no guardrails, no audit trail. Can't govern at 5000 users. Kiro: AWS-native, Claude models which are strongest for code and architecture reasoning, PrivateLink so source code stays on our private network, MCP to connect Jira and Confluence, SSO with our existing Entra ID, CLI mode for infrastructure conversation. Fits everything we already have with least friction and most control.
+> For developer coding tools, the comparison was clear. GitHub Copilot: mature product - multi-model now, MCP support added. But runs through GitHub infrastructure - our source code traverses their servers over the internet. No PrivateLink option. No PrivateLink option - source code traverses GitHub servers over internet. And it adds a Microsoft vendor dependency when we're AWS-primary. Cursor: great for individuals, but no enterprise controls - no SSO, no guardrails, no audit trail. Can't govern at 5000 users. Kiro: AWS-native, Claude models which are strongest for code and architecture reasoning, PrivateLink so source code stays on our private network, MCP to connect Jira and Confluence, SSO with our existing Entra ID, CLI mode for infrastructure conversation. Fits everything we already have with least friction and most control.
 >
 > For the build platform, even simpler. We're AWS-primary. Bedrock is native - same IAM, same networking, same billing, same audit trail. Multi-model: Claude today, switch if needed tomorrow. Guardrails built in for PCI content rules. Azure OpenAI would mean adding a second cloud provider just for one API - complexity not justified. Self-hosted: model quality too low, GPU management isn't our competency.
 >
@@ -140,7 +140,7 @@ User (browser) -> bdkb.company.com (VPN only)
 ```
 | Decision               | Options                          | Chose      | Why                                              |
 |------------------------|----------------------------------|------------|--------------------------------------------------|
-| Developer coding tool  | GitHub Copilot, Kiro, Cursor     | Kiro       | AWS-native, PrivateLink, MCP, Claude, SSO        |
+| Developer coding tool  | GitHub Copilot, Kiro, Cursor     | Kiro       | AWS-native, PrivateLink, no new vendor, CLI mode |
 | Custom AI platform     | Bedrock, Azure OpenAI, self-host | Bedrock    | AWS-primary, multi-model, guardrails, same IAM   |
 | M365 Copilot           | Enable now vs defer              | Deferred   | Wrong audience, SharePoint risk, $1.8M, model lock |
 ```
