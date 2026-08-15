@@ -6,6 +6,10 @@
 
 ---
 
+# REAL-WORLD STORIES (Things I Actually Did)
+
+---
+
 ## Story 1: Database Migration Tracking (Flyway)
 
 > "The database director came to me with a problem: SQL scripts were being shared over email. No version control, no audit trail, no idea which scripts ran on which environment. Someone would ping 'can you run this ALTER TABLE on prod?' - and if the email got lost, they'd run it again. Duplicate migrations, broken schemas, production incidents.
@@ -76,7 +80,31 @@
 
 ---
 
-## Story 5: Getting 50 Teams to Adopt EKS Platform (Golden Path)
+## Story 5: Taming Cloud Waste at Scale (Cost Visibility Framework)
+
+> "When I started pulling reports from our accounts, what I saw was a graveyard of forgotten resources. Hundreds of EC2 and RDS with no Savings Plans - paying full on-demand for workloads running 24/7 for years. EBS volumes detached, costing money for nothing. AMIs piling up - 3 years old, nobody deleting. FSx file systems from old PoCs. ALBs with zero targets. Non-prod databases multiplied: dev, stage, QA, UAT, perf, demo - 6 instances per team, most idle 16 hours a day. Nobody had visibility. Teams didn't know what they owned.
+>
+> **What I did:**
+> - Built a reusable cost visibility framework - not a one-time cleanup, a permanent operating model.
+> - Tagging enforcement: SCP denying resource creation without team, environment, project, expiry tags. No tag = can't create.
+> - Discovery dashboards: automated inventory across all accounts - unattached EBS, old AMIs, idle ALBs, zero-connection FSx, non-prod DBs running 24/7.
+> - Automated cleanup: Lambda weekly - flags orphans → Slack to team → auto-delete after 30 days if unclaimed. AMIs with no launches in 90 days → deregister.
+> - Non-prod DB consolidation: moved from 6 RDS instances per team to Aurora Serverless v2 (scales to near-zero), auto-stop outside hours.
+> - Savings Plans: analyzed 90-day usage, purchased 1-year Compute SP for steady-state baseline.
+> - Management dashboard: total waste, waste by team, SP coverage %, month-over-month trend, top 5 actions ranked by $ impact.
+> - Monthly cost review with team leads: show their dashboard, one-click cleanup, celebrate improvements.
+>
+> **Result:** $300K+ annual savings. 400+ orphaned resources cleaned. Non-prod DB cost reduced 60%. Savings Plan coverage: 0% → 75%. Framework runs forever - catches new waste automatically.
+>
+> **Principle:** Problem wasn't wastefulness - it was invisibility. No visibility = no action. Built permanent eyes on cost. Dashboards, automation, recurring reviews. The system catches waste continuously."
+
+---
+
+# ADDITIONAL STORIES (Scenarios I Can Speak To)
+
+---
+
+## Story 6: Getting 50 Teams to Adopt EKS Platform (Golden Path)
 
 > "Built a new container platform on EKS. 50 teams happily deploying on EC2 with their own scripts. Nobody asked for EKS. Nobody wanted to migrate.
 >
@@ -93,7 +121,7 @@
 
 ---
 
-## Story 6: Convincing a Senior Engineer to Change Approach
+## Story 7: Convincing a Senior Engineer to Change Approach
 
 > "A senior principal was designing a new service with shared database pattern - 4 microservices reading/writing same tables. Data coupling, schema nightmares ahead.
 >
@@ -110,7 +138,7 @@
 
 ---
 
-## Story 7: Getting VP Buy-In for Observability Investment
+## Story 8: Getting VP Buy-In for Observability Investment
 
 > "Needed $200K for centralized observability. VP: 'We already have CloudWatch. Why spend more?'
 >
@@ -126,7 +154,7 @@
 
 ---
 
-## Story 8: Handling Resistance to Security Standards (Egress Firewall)
+## Story 9: Handling Resistance to Security Standards (Egress Firewall)
 
 > "Implemented policy: all traffic through centralized egress firewall. Dev teams pushed back: 'Adds latency. Slows deployments. Don't need this.'
 >
@@ -143,7 +171,7 @@
 
 ---
 
-## Story 9: Cross-Team Standard Without a Mandate (API Gateway)
+## Story 10: Cross-Team Standard Without a Mandate (API Gateway)
 
 > "Three teams building similar API gateways independently. Different auth, different rate limiting. Reinventing the wheel. Impossible to reason about security across the org.
 >
