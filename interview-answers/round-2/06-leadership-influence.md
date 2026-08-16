@@ -100,6 +100,33 @@
 
 ---
 
+## Story 6: COVID Cost-Saving Campaign (Customer-First During Crisis)
+
+> "During COVID, everything froze. No new projects coming in. Teams were underutilized. Budgets slashed everywhere. Most people waited for things to pick up. I saw an opportunity to deliver value when customers needed it most.
+>
+> **The situation:**
+> - Customers under immense pressure to cut costs. CFOs demanding immediate savings.
+> - Our teams had capacity but no new project work.
+> - Customers paying for infrastructure they weren't fully using - offices closed, traffic changed, services idle.
+>
+> **What I did:**
+> - Started a cost optimization campaign. Knocked on each customer's door with a simple pitch: 'Let me look at your AWS spend. No project needed. No budget approval. I'll find savings and implement them.'
+> - Built a repeatable framework:
+>   - Week 1: Pull Cost Explorer data, identify top waste (idle resources, oversized, no commitments, unattached storage, non-prod 24/7)
+>   - Week 2: Present findings with specific $ savings per action. Prioritized by effort vs impact.
+>   - Week 3-4: Implement - right-size, schedule shutdowns, Savings Plans, clean orphans, consolidate non-prod
+>   - Handover: dashboard showing before/after, ongoing monitoring
+> - First customer: found $40K/month waste in 2 weeks. Thrilled.
+> - Echoed the framework across my whole team: 'Here's the playbook. Each of you take 2 customers. Use this template.'
+> - Team multiplied: 8 engineers × 2-3 customers each, running simultaneously.
+> - Shared results with leadership weekly: cumulative savings ticker, customer testimonials, team utilization.
+>
+> **Result:** Hundreds of thousands in savings across multiple customers. Team fully utilized during COVID (no bench, no layoff risk, high morale). Customers remembered who helped during crisis - when budgets recovered, we were first call for new work. Framework became permanent: every engagement now starts with a cost review.
+>
+> **Principle:** When there's no work coming to you, CREATE value. Cost optimization was exactly what customers needed during crisis. Built the framework, trained the team, multiplied impact. Turned idle capacity into customer loyalty."
+
+---
+
 # ADDITIONAL STORIES (Scenarios I Can Speak To)
 
 ---
