@@ -1,5 +1,7 @@
 # Design Round: E-Commerce Platform (Human-Spoken, Reasoning-First)
 
+> **📌 For the universal design formula that applies to ANY system design question (food delivery, chat, streaming, ride-sharing, etc.), see: [module-fundamentals/08-system-design-formula](../../module-fundamentals/08-system-design-formula/README.md)**
+
 ## Opening
 
 > "Alright, before I draw anything - let me understand what we're building."
