@@ -8,6 +8,90 @@
 
 ---
 
+## MULTI-REGION DR - PRACTICAL BUILD (Simple, Clear)
+
+### What You Have vs What You Build
+```
+HAVE: full production running in Region 1 (eu-west-1)
+BUILD: warm standby in Region 2 (eu-west-2). Ready to take over.
+RPO: < 1 minute (async replication lag)
+RTO: < 5 minutes (DNS failover + pods scale)
+COST: ~20-30% of R1 (not doubled)
+```
+
+### What To Do BEFORE Disaster (Build Once, Runs Forever)
+```
+├── Deploy same infra in R2 via IaC (VPC, EKS, ALB, endpoints, SGs)
+├── Aurora Global Database: enable, R2 gets read replica (auto-replicates <1s lag)
+├── DynamoDB Global Tables: enable (auto-syncs both regions)
+├── S3 Cross-Region Replication: enable (objects copy automatically)
+├── ECR replication: enable (container images auto-copied)
+├── Secrets Manager: replicate secrets to R2
+├── Redis Global Datastore: enable (auto-replicates)
+├── EKS in R2: running minimal (2-3 nodes, pods at min replicas, HPA ready)
+├── Route53: health check on R1 ALB + failover record pointing to R2 ALB
+├── Test quarterly: simulate failure, promote R2, verify, fail back
+└── ALL done ONCE. Runs continuously. No daily effort.
+```
+
+### What Happens DURING Disaster (Mostly Automatic)
+```
+AUTOMATIC (no human):
+├── Route53 failover: detects R1 unhealthy → switches DNS (30-90s)
+├── HPA scaling: traffic arrives at R2 → pods scale out
+├── Karpenter: provisions nodes in R2 (~60s)
+├── Redis Global: auto-failover
+├── DynamoDB Global: already active in R2 (nothing to do)
+└── S3: already replicated (nothing to do)
+
+HUMAN ACTION (1 command + verify):
+├── Aurora promote: aws rds failover-global-cluster --global-cluster-identifier my-global
+├── Verify: services healthy in R2 (dashboards, run canary)
+├── Communicate: notify stakeholders "running from DR"
+└── That's it. 1 command + verify + communicate.
+```
+
+### Network in R2 (Pre-Built)
+```
+├── VPC: same structure (same Terraform, different region var)
+├── TGW: separate in R2 (regional). Same segmentation.
+├── VPC endpoints: same services (Bedrock, S3, ECR, Logs)
+├── NAT: per AZ in R2
+├── DX: second circuit to R2 (or VPN backup). BGP auto-failover.
+├── Route53: global (not regional). Already handles failover.
+├── CloudFront: global. Origin failover group (R1 primary, R2 secondary). Automatic.
+├── Private hosted zones: associated with R2 VPC (internal DNS works)
+├── Same SGs, NACLs, firewall rules (via IaC)
+└── Network: EASIEST part of DR (if pre-deployed). Data is hardest.
+```
+
+### After Disaster (Fail Back)
+```
+├── R1 recovers
+├── Re-establish replication: R2 (now primary) → R1 (becomes replica)
+├── Verify R1 caught up (replication lag = 0)
+├── Switch back: promote R1, Route53 points back
+├── R2 returns to standby (scale down)
+└── Document: what happened, timeline, lessons.
+```
+
+### Key Insight
+```
+├── 90% of DR work is BEFORE (build it, test it)
+├── DURING disaster: mostly automatic. Maybe 1 command.
+├── Data replication solves RPO (Aurora Global, DynamoDB Global, S3 CRR)
+├── Pre-deployed infra + DNS failover solves RTO
+├── Test quarterly. If untested, it won't work.
+└── "Untested DR is just a document."
+```
+
+---
+---
+
+## EARLIER CONTENT (Detailed Real-World Implementation)
+
+---
+
 ## QUICK RECAP
 
 ```
