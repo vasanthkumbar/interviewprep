@@ -162,6 +162,64 @@ Both needed. Microseg alone isn't enough. Also need identity, encryption, least 
 
 **Rule:** blast radius = one pod. Not one VPC. Not one subnet. ONE POD.
 
+SCENARIO: 3 pods in same VPC, same subnet, same namespace.
+
+├── payments-pod (10.0.1.10)
+├── users-pod (10.0.1.11)
+├── analytics-pod (10.0.1.12)
+
+WITHOUT MICROSEGMENTATION:
+├── All 3 can talk to each other freely (same subnet, no restrictions)
+├── Attacker compromises analytics-pod → can reach payments-pod → steal card data
+└── Flat. Open. Lateral movement easy.
+
+WITH MICROSEGMENTATION:
+├── Kubernetes Network Policy:
+│   payments-pod: ingress ONLY from checkout-pod on port 8080. Deny all else.
+│   users-pod: ingress ONLY from payments-pod and auth-pod. Deny all else.
+│   analytics-pod: ingress ONLY from event-collector. Cannot reach payments or users.
+│
+├── Attacker compromises analytics-pod → tries to reach payments-pod → BLOCKED
+├── Same subnet. Same VPC. Still blocked. Policy enforced at pod level.
+└── Blast radius: analytics only. Can't move anywhere.
+
+THAT'S IT:
+├── Same network, same subnet, same VPC
+├── But each pod has its OWN rules on who can talk to it
+├── Network location doesn't grant access
+└── Must be explicitly allowed per pod. Default: deny everything.
+
+SCENARIO: 3 EC2 instances in same VPC, same subnet.
+
+├── web-server (10.0.1.10)
+├── app-server (10.0.1.11)
+├── database (10.0.1.12)
+
+WITHOUT MICROSEGMENTATION:
+├── All 3 in same subnet, same NACL, same route table
+├── Any can talk to any (flat network)
+├── Attacker gets into web-server → scans → finds database → connects directly
+└── Game over. Flat = easy lateral movement.
+
+WITH MICROSEGMENTATION (Security Groups):
+├── web-SG: allows inbound 443 from ALB-SG only. Nothing else.
+├── app-SG: allows inbound 8080 from web-SG only. Nothing else.
+├── db-SG: allows inbound 5432 from app-SG only. Nothing else.
+│
+├── Attacker on web-server → tries to reach database:5432 → BLOCKED
+│   (db-SG only allows from app-SG, not web-SG)
+├── Attacker on web-server → tries to reach app-server:22 → BLOCKED
+│   (app-SG only allows 8080 from web-SG, not 22)
+├── Only valid path: web → app (port 8080) → db (port 5432)
+└── Even though they're in SAME SUBNET, can't skip tiers.
+
+REAL WORLD ANALOGY-FREE:
+├── Same building, same floor, same hallway
+├── But each room has its own lock
+├── Room key for room A doesn't open room B
+├── Must go: reception → office → vault. Can't skip to vault directly.
+└── That's microsegmentation. Per-resource access control. Not per-network.
+
 ---
 
 ## Security Glossary (Must-Know Terms)
