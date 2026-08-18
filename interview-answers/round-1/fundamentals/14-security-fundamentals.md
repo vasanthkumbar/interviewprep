@@ -194,8 +194,9 @@ KEY POINT:
 
 **Rule:** blast radius = one instance. Not one VPC. Not one subnet. ONE INSTANCE.
 
-SCENARIO: 3 pods in same VPC, same subnet, same namespace.
+### SCENARIO: 3 pods in same VPC, same subnet, same namespace.
 
+```
 ├── payments-pod (10.0.1.10)
 ├── users-pod (10.0.1.11)
 ├── analytics-pod (10.0.1.12)
@@ -221,30 +222,6 @@ THAT'S IT:
 ├── Network location doesn't grant access
 └── Must be explicitly allowed per pod. Default: deny everything.
 
-SCENARIO: 3 EC2 instances in same VPC, same subnet.
-
-├── web-server (10.0.1.10)
-├── app-server (10.0.1.11)
-├── database (10.0.1.12)
-
-WITHOUT MICROSEGMENTATION:
-├── All 3 in same subnet, same NACL, same route table
-├── Any can talk to any (flat network)
-├── Attacker gets into web-server → scans → finds database → connects directly
-└── Game over. Flat = easy lateral movement.
-
-WITH MICROSEGMENTATION (Security Groups):
-├── web-SG: allows inbound 443 from ALB-SG only. Nothing else.
-├── app-SG: allows inbound 8080 from web-SG only. Nothing else.
-├── db-SG: allows inbound 5432 from app-SG only. Nothing else.
-│
-├── Attacker on web-server → tries to reach database:5432 → BLOCKED
-│   (db-SG only allows from app-SG, not web-SG)
-├── Attacker on web-server → tries to reach app-server:22 → BLOCKED
-│   (app-SG only allows 8080 from web-SG, not 22)
-├── Only valid path: web → app (port 8080) → db (port 5432)
-└── Even though they're in SAME SUBNET, can't skip tiers.
-
 REAL WORLD ANALOGY-FREE:
 ├── Same building, same floor, same hallway
 ├── But each room has its own lock
@@ -252,6 +229,7 @@ REAL WORLD ANALOGY-FREE:
 ├── Must go: reception → office → vault. Can't skip to vault directly.
 └── That's microsegmentation. Per-resource access control. Not per-network.
 
+```
 ---
 
 ## Security Glossary (Must-Know Terms)
