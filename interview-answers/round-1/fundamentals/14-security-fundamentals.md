@@ -147,20 +147,52 @@ ZERO TRUST says: east-west needs SAME scrutiny as north-south.
 ## 13. Microsegmentation
 
 Security controls at INDIVIDUAL workload/pod level (not just VPC/subnet).
-- Security Groups: per-pod
+- Security Groups: per-instance/pod
 - Kubernetes Network Policies: per-pod ingress/egress rules
 - Istio Authorization Policies: per-service, per-method, per-path
 
 ```
 Traditional: "VPC A can reach VPC B" (thousands of services open to each other)
-Micro: "this pod can reach this pod on this port and this path only"
+Micro: "this instance can reach this instance on this port only"
 
 ZERO TRUST = philosophy (trust nothing, verify everything)
 MICROSEGMENTATION = technique (enforce at individual workload level)
 Both needed. Microseg alone isn't enough. Also need identity, encryption, least privilege.
 ```
 
-**Rule:** blast radius = one pod. Not one VPC. Not one subnet. ONE POD.
+### Example: 3 EC2 Instances, Same VPC, Same Subnet
+
+```
+├── web-server (10.0.1.10)
+├── app-server (10.0.1.11)
+├── database (10.0.1.12)
+
+WITHOUT MICROSEGMENTATION:
+├── All 3 in same subnet, same NACL, same route table
+├── Any can talk to any (flat network)
+├── Attacker gets into web-server → finds database → connects directly
+└── Game over.
+
+WITH MICROSEGMENTATION (Security Groups):
+├── web-SG: allows inbound 443 from ALB-SG only. Nothing else.
+├── app-SG: allows inbound 8080 from web-SG only. Nothing else.
+├── db-SG: allows inbound 5432 from app-SG only. Nothing else.
+│
+├── Attacker on web-server → tries database:5432 → BLOCKED
+│   (db-SG allows from app-SG only, not web-SG)
+├── Attacker on web-server → tries app-server:22 → BLOCKED
+│   (app-SG allows 8080 from web-SG only, not port 22)
+├── Only valid path: web → app (8080) → db (5432). Can't skip tiers.
+└── Same subnet. Still blocked. Per-resource control.
+
+KEY POINT:
+├── Same VPC, same subnet, same network
+├── But each instance has its OWN rules on who can reach it
+├── Network location doesn't grant access
+└── Must be explicitly allowed per instance/pod. Default: deny.
+```
+
+**Rule:** blast radius = one instance. Not one VPC. Not one subnet. ONE INSTANCE.
 
 SCENARIO: 3 pods in same VPC, same subnet, same namespace.
 
