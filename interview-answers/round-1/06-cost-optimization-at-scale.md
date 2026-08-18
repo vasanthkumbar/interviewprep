@@ -110,3 +110,102 @@ Management Account (don't login here)
    procurement and vendor collaboratively. Not adversarial - show we're 
    staying as customers but need terms that allow optimization."
 ```
+
+---
+
+## AUTOMATED COST OPTIMIZATION FRAMEWORK (What I Built)
+
+### The Problem
+```
+├── 300 accounts. Nobody checks Cost Optimization Hub for each.
+├── Savings rot: unattached volumes exist months, nobody notices.
+├── No ownership: "whose resource?" → nobody claims → never deleted.
+├── Quarterly surprise: "why $50K more?" → too late.
+└── Without visibility → no action.
+```
+
+### Architecture
+```
+EventBridge (daily 6am) → Lambda (collect + process) → S3 (processed CSV)
+Athena (table on S3) → QuickSight (dashboard) → team leads view
+Same Lambda → SNS → Slack/email weekly summary
+```
+
+### How It Works
+```
+LAMBDA (daily):
+├── Pulls: Cost Optimization Hub API (all recommendations org-wide)
+├── Pulls: Compute Optimizer API (right-sizing recs)
+├── Pulls: Cost Explorer API (spend by team/service)
+├── Pulls: Trusted Advisor (idle resources)
+├── Processes: normalize, rank by $ savings, group by team
+├── Writes: processed CSV/JSON to S3
+└── Sends: top 10 summary to SNS → Slack/email to team leads
+
+DASHBOARD (QuickSight via Athena):
+├── Total savings opportunity: $47K/month
+├── Top 10 actions (ranked by $)
+├── By team (each team sees their waste)
+├── Trend (month-over-month: improving or degrading?)
+├── Clickable: links to resource in AWS Console
+└── Refreshes daily. Always current.
+
+NOTIFICATIONS (push to teams):
+├── Weekly Slack: "#cost-savings: Team X has $8K savings available"
+├── Threshold: new opportunity > $5K → immediate alert
+├── Monthly email: per-team summary to leads
+└── People don't check dashboards. Push TO them.
+```
+
+### Automated Cleanup
+```
+├── Unattached EBS: flagged → Slack to team → auto-delete after 30 days unclaimed
+├── Old AMIs: no launches in 90 days → notify → deregister after 14 days
+├── Non-prod RDS: auto-stop outside hours (7pm-7am + weekends)
+├── Idle ALBs/NLBs: zero targets for 7 days → flag → notify team
+└── All automated. Runs weekly. No manual effort.
+```
+
+### Cost to Run This Framework
+```
+├── Lambda: ~$1-5/month
+├── S3: pennies
+├── Athena: pennies per query
+├── QuickSight: $12-24/month per author (readers free)
+├── EventBridge + SNS: free/pennies
+├── TOTAL: ~$20-50/month
+└── SAVES: $300K+/year. ROI = insane.
+```
+
+### Cross-Account Setup
+```
+├── Runs from: billing/FinOps account (or dedicated cost-ops account)
+├── Cost Optimization Hub: already org-wide (single API call, all accounts)
+├── Compute Optimizer: per-account (cross-account read-only role)
+├── IAM: Lambda assumes read-only role in each account
+└── One place. All accounts. One dashboard.
+```
+
+### Build Time
+```
+├── Day 1: Lambda + IAM + test API calls
+├── Day 2: Processing logic + S3 output + Athena table
+├── Day 3: QuickSight dashboard + SNS notifications
+├── Day 4: Test end-to-end, fix edge cases
+├── Day 5: Deploy (Terraform), document
+└── ONE WEEK. One engineer. Runs forever.
+```
+
+### Result
+```
+├── $300K+ annual savings identified and actioned
+├── 400+ orphaned resources cleaned
+├── Non-prod DB cost reduced 60% (auto-stop)
+├── Savings Plan coverage: 0% → 75%
+├── Framework permanent: catches NEW waste automatically
+├── Teams self-manage: they SEE cost → they act
+└── Not a one-time cleanup. Permanent operating model.
+```
+
+### Interview One-Liner
+> "I built an automated cost framework: Lambda daily pulls from Cost Optimization Hub, Compute Optimizer, Cost Explorer. Ranks by savings, groups by team. QuickSight dashboard + weekly Slack push. Auto-cleanup for orphans. $300K saved. Runs for $30/month. The system catches waste continuously - not a one-time exercise."
