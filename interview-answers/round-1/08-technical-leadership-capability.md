@@ -18,6 +18,7 @@
 ├── Mentoring: 3 direct (1 promoted), external (teaching underprivileged)
 ├── AI bots: onboarding, TAD templates, knowledge automated
 └── Principle: "make the room smarter, not just be smart in it"
+└── Active member of various Cloud teaching communities teaching cloud and computers to backward classes and beginners. 
 ```
 
 ---
