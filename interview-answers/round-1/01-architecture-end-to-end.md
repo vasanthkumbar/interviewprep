@@ -5,7 +5,7 @@
 - "Cloud migration experience"
 - "Greenfield AWS build"
 - "What are you most proud of?"
-
+( 1 - This AWS build , 2 - Identified and eliminated so many single point of failures as in GG hub and Secondary Region.) 
 ---
 
 ## QUICK RECAP
