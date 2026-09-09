@@ -20,6 +20,8 @@ reliability controls (retries, dead-letter queues, idempotent consumers). I also
 **blue/green deployments** for safe releases. The result: cascading failures eliminated, peak
 traffic absorbed, customer-facing latency reduced, and far lower operational and release risk.
 
+ALSO Add, i reviewed response times at each layer, after this is fixed, i saw a scope in db layer, where single server was handling all the load with high response times, i tweaked the db layer to have multiple read instances and hence fast serving, with all this business was placed in front pages. 
+
 ---
 
 ## SITUATION
